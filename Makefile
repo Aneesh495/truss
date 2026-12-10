@@ -12,6 +12,7 @@ BIN_DIR := bin
 
 C_SRCS := $(wildcard $(SRC_DIR)/c_fastpath/*.c)
 C_OBJS := $(patsubst $(SRC_DIR)/c_fastpath/%.c,$(BUILD_DIR)/c_fastpath/%.o,$(C_SRCS))
+C_DEPS := $(C_OBJS:.o=.d)
 FASTPATH_LIB := $(BUILD_DIR)/libfastpath.a
 
 .PHONY: all clean test bench run dirs c_fastpath
@@ -25,7 +26,7 @@ c_fastpath: dirs $(FASTPATH_LIB)
 
 $(BUILD_DIR)/c_fastpath/%.o: $(SRC_DIR)/c_fastpath/%.c
 	@mkdir -p $(dir $@)
-	$(CC) $(CFLAGS) -I$(SRC_DIR)/c_fastpath -c $< -o $@
+	$(CC) $(CFLAGS) -MMD -MP -I$(SRC_DIR)/c_fastpath -c $< -o $@
 
 $(FASTPATH_LIB): $(C_OBJS)
 	$(AR) rcs $@ $^
@@ -53,3 +54,5 @@ bench: c_fastpath bench-c
 
 clean:
 	rm -rf $(BUILD_DIR) $(BIN_DIR) *.o *.a *.bc
+
+-include $(C_DEPS)
