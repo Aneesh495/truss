@@ -12,7 +12,7 @@ import sys
 import time
 
 
-def run_c_microbenchmarks(bin_path: str) -> None:
+def run_c_microbenchmarks(bin_path: str) -> int:
     """Run native C fastpath micro-benchmarks."""
     print("=================================================================")
     print(" 1. EXECUTING C FASTPATH MICRO-BENCHMARKS                        ")
@@ -22,17 +22,17 @@ def run_c_microbenchmarks(bin_path: str) -> None:
 
     if not os.path.exists(full_bin):
         print(f"[WARN] Benchmark binary not found at {full_bin}. Compiling with make...")
-        subprocess.run(["make", "bench-c"], cwd=root_dir, check=True)
-        return
+        return subprocess.run(["make", "bench-c"], cwd=root_dir).returncode
 
     res = subprocess.run([full_bin], capture_output=True, text=True, cwd=root_dir)
     print(res.stdout)
     if res.returncode != 0:
         print(f"[ERROR] Micro-benchmark failed with code {res.returncode}", file=sys.stderr)
         print(res.stderr, file=sys.stderr)
+    return res.returncode
 
 
-def main() -> None:
+def main() -> int:
     parser = argparse.ArgumentParser(
         prog="bench_runner",
         description="Truss Master Benchmark Orchestration Suite"
@@ -55,13 +55,17 @@ def main() -> None:
     print("Runtime:    Pony 0.78.1 (Zero Lock-Contention Actor Runtime)")
     print("=================================================================\n")
 
-    run_c_microbenchmarks(args.bin)
+    status = run_c_microbenchmarks(args.bin)
+    if status:
+        return status if status > 0 else 128 - status
 
     elapsed = time.perf_counter() - t_start
     print("=================================================================")
     print(f" BENCHMARK RUNNER COMPLETED IN {elapsed:.2f}s")
     print("=================================================================")
 
+    return 0
+
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
