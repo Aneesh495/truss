@@ -27,6 +27,7 @@ jobs:
       - name: Execute Native C Micro-Benchmarks
         run: |
           make bench-c
+          python3 benchmarks/test_bench_runner.py
 
       - name: Execute Full Pony Unit Test Suite
         run: |
