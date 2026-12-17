@@ -2,12 +2,33 @@
 
 from pathlib import Path
 import subprocess
+import shutil
 import sys
 from tempfile import TemporaryDirectory
 import unittest
 
 
 class BenchmarkRunnerTests(unittest.TestCase):
+    def test_missing_explicit_binary_cannot_fall_back_to_host_benchmark(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "benchmarks").mkdir()
+            runner = root / "benchmarks" / "bench_runner.py"
+            shutil.copyfile(Path(__file__).with_name("bench_runner.py"), runner)
+            marker = root / "fallback-ran"
+            (root / "Makefile").write_text("bench-c:\n\ttouch fallback-ran\n")
+            result = subprocess.run(
+                [sys.executable, str(runner), "--bin", str(root / "missing")],
+                capture_output=True, text=True, timeout=10,
+            )
+            self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+            self.assertIn("Requested benchmark binary not found", result.stderr)
+            self.assertFalse(marker.exists())
+            fallback = subprocess.run([sys.executable, str(runner)], capture_output=True,
+                                      text=True, timeout=10)
+            self.assertEqual(fallback.returncode, 0, fallback.stdout + fallback.stderr)
+            self.assertTrue(marker.exists())
+
     def test_native_exit_controls_the_runner_result(self):
         runner = Path(__file__).with_name("bench_runner.py")
         for exit_status in (0, 7):

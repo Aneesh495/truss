@@ -12,15 +12,21 @@ import sys
 import time
 
 
-def run_c_microbenchmarks(bin_path: str) -> int:
+DEFAULT_BINARY = "bin/c_fastpath_bench"
+
+
+def run_c_microbenchmarks(bin_path: str | None) -> int:
     """Run native C fastpath micro-benchmarks."""
     print("=================================================================")
     print(" 1. EXECUTING C FASTPATH MICRO-BENCHMARKS                        ")
     print("=================================================================")
     root_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-    full_bin = os.path.join(root_dir, bin_path) if not os.path.isabs(bin_path) else bin_path
+    full_bin = os.path.join(root_dir, bin_path if bin_path is not None else DEFAULT_BINARY)
 
     if not os.path.exists(full_bin):
+        if bin_path is not None:
+            print(f"[ERROR] Requested benchmark binary not found: {full_bin}", file=sys.stderr)
+            return 1
         print(f"[WARN] Benchmark binary not found at {full_bin}. Compiling with make...")
         return subprocess.run(["make", "bench-c"], cwd=root_dir).returncode
 
@@ -39,7 +45,6 @@ def main() -> int:
     )
     parser.add_argument(
         "--bin",
-        default="bin/c_fastpath_bench",
         help="Path to C fastpath benchmark binary (default: bin/c_fastpath_bench)"
     )
 
