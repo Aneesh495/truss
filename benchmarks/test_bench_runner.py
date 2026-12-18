@@ -1,6 +1,7 @@
 """Verify benchmark process outcomes at the public runner entry point."""
 
 from pathlib import Path
+import platform
 import subprocess
 import shutil
 import sys
@@ -44,6 +45,10 @@ class BenchmarkRunnerTests(unittest.TestCase):
                 )
                 self.assertEqual(result.returncode, exit_status)
                 self.assertIn("native output", result.stdout)
+                self.assertIn(f"Host:       {platform.system()} {platform.machine()}", result.stdout)
+                self.assertNotIn("Apple Silicon", result.stdout)
+                self.assertNotIn("Autovectorization", result.stdout)
+                self.assertNotIn("Pony 0.78.1", result.stdout)
                 if exit_status:
                     self.assertNotIn("BENCHMARK RUNNER COMPLETED", result.stdout)
                     self.assertIn("native detail", result.stderr)

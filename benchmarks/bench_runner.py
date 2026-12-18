@@ -7,6 +7,7 @@ compiling performance summaries and latency percentiles.
 
 import argparse
 import os
+import platform
 import subprocess
 import sys
 import time
@@ -55,9 +56,7 @@ def main() -> int:
     print("          TRUSS 5G USER PLANE FUNCTION BENCHMARK SUITE           ")
     print("=================================================================")
     print(f"Start Time: {time.strftime('%Y-%m-%d %H:%M:%S')}")
-    print("Hardware:   Apple Silicon / ARM64 NEON Vector Extensions")
-    print("Compiler:   Clang -O3 with AVX2/NEON Autovectorization")
-    print("Runtime:    Pony 0.78.1 (Zero Lock-Contention Actor Runtime)")
+    print(f"Host:       {platform.system()} {platform.machine()}")
     print("=================================================================\n")
 
     status = run_c_microbenchmarks(args.bin)
