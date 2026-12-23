@@ -30,6 +30,22 @@ class BenchmarkRunnerTests(unittest.TestCase):
             self.assertEqual(fallback.returncode, 0, fallback.stdout + fallback.stderr)
             self.assertTrue(marker.exists())
 
+    def test_unexecutable_explicit_binary_reports_clean_failure(self):
+        runner = Path(__file__).with_name("bench_runner.py")
+        with TemporaryDirectory() as tmp:
+            folder = Path(tmp) / "folder"
+            folder.mkdir()
+            file = Path(tmp) / "non-executable"
+            file.write_text("not executable")
+            for target in (folder, file):
+                with self.subTest(target=target):
+                    result = subprocess.run([sys.executable, str(runner), "--bin", str(target)],
+                                            capture_output=True, text=True, timeout=10)
+                    self.assertEqual(result.returncode, 1)
+                    self.assertIn("Could not execute benchmark", result.stderr)
+                    self.assertNotIn("Traceback", result.stderr)
+                    self.assertNotIn("BENCHMARK RUNNER COMPLETED", result.stdout)
+
     def test_native_exit_controls_the_runner_result(self):
         runner = Path(__file__).with_name("bench_runner.py")
         for exit_status in (0, 7):

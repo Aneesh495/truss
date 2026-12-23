@@ -31,7 +31,11 @@ def run_c_microbenchmarks(bin_path: str | None) -> int:
         print(f"[WARN] Benchmark binary not found at {full_bin}. Compiling with make...")
         return subprocess.run(["make", "bench-c"], cwd=root_dir).returncode
 
-    res = subprocess.run([full_bin], capture_output=True, text=True, cwd=root_dir)
+    try:
+        res = subprocess.run([full_bin], capture_output=True, text=True, cwd=root_dir)
+    except OSError as exc:
+        print(f"[ERROR] Could not execute benchmark {full_bin}: {exc}", file=sys.stderr)
+        return 1
     print(res.stdout)
     if res.returncode != 0:
         print(f"[ERROR] Micro-benchmark failed with code {res.returncode}", file=sys.stderr)
